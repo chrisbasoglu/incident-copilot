@@ -1,0 +1,24 @@
+{
+  "name": "incident-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev": "concurrently --names api,worker,frontend --prefix-colors blue,green,yellow \"npm run dev --workspace=packages/api\" \"npm run dev --workspace=packages/worker\" \"npm run dev --workspace=packages/frontend\"",
+    "test": "vitest run",
+    "test:unit": "vitest run --project shared api worker",
+    "test:api": "vitest run --project api-integration",
+    "test:e2e": "vitest run --project e2e",
+    "verify": "bash scripts/verify.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
