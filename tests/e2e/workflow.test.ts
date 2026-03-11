@@ -119,4 +119,17 @@ describe('E2E: Full incident workflow', () => {
     expect(body.jobs[0].status).toBe('completed');
     expect(body.jobs[0].completedAt).toBeDefined();
   });
+
+  it('Step 8: Change incident status back to open', async () => {
+    const res = await fetch(`${baseUrl}/api/incidents/${incidentId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'open' }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.status).toBe('open');
+    // Analysis result should still be present
+    expect(body.analysisResult).not.toBeNull();
+  });
 });

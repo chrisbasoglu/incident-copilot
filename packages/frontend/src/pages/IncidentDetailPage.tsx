@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getIncident } from '../services/api.ts';
+import { getIncident, updateIncidentStatus } from '../services/api.ts';
 import LogSubmitForm from '../components/LogSubmitForm.tsx';
 import LogEntryList from '../components/LogEntryList.tsx';
 import AnalysisResultCard from '../components/AnalysisResultCard.tsx';
 import JobStatusList from '../components/JobStatusList.tsx';
-import type { IncidentDetail } from '@incident-copilot/shared';
+import type { IncidentDetail, IncidentStatus } from '@incident-copilot/shared';
 
 const POLL_INTERVAL = 3000;
 
@@ -14,6 +14,7 @@ export default function IncidentDetailPage() {
   const [incident, setIncident] = useState<IncidentDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusUpdating, setStatusUpdating] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const loadIncident = useCallback(() => {
@@ -54,6 +55,20 @@ export default function IncidentDetailPage() {
     startPolling();
   }
 
+  async function handleStatusChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const newStatus = e.target.value as IncidentStatus;
+    if (!incident || newStatus === incident.status) return;
+    setStatusUpdating(true);
+    try {
+      const updated = await updateIncidentStatus(incident.id, newStatus);
+      setIncident(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update status');
+    } finally {
+      setStatusUpdating(false);
+    }
+  }
+
   if (loading) return <div className="page">Loading...</div>;
   if (error) return <div className="page error-message">Error: {error}</div>;
   if (!incident) return <div className="page">Incident not found</div>;
@@ -63,7 +78,16 @@ export default function IncidentDetailPage() {
       <Link to="/">&larr; Back to incidents</Link>
       <h1>{incident.title}</h1>
       <div className="incident-meta">
-        <span className={`badge status-${incident.status}`}>{incident.status}</span>
+        <select
+          className={`status-select status-${incident.status}`}
+          value={incident.status}
+          onChange={handleStatusChange}
+          disabled={statusUpdating}
+        >
+          <option value="open">open</option>
+          <option value="analyzing">analyzing</option>
+          <option value="resolved">resolved</option>
+        </select>
         {incident.severity && (
           <span className={`badge severity-${incident.severity}`}>{incident.severity}</span>
         )}

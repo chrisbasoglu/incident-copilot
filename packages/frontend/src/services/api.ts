@@ -1,5 +1,6 @@
 import type {
   Incident,
+  IncidentStatus,
   IncidentSummary,
   IncidentDetail,
   LogEntry,
@@ -53,4 +54,16 @@ export async function submitLog(
     body: JSON.stringify({ content, sourceType, fileName }),
   });
   return handleResponse<{ log: LogEntry; analysisJob: AnalysisJob }>(res);
+}
+
+export async function updateIncidentStatus(
+  id: string,
+  status: IncidentStatus
+): Promise<IncidentDetail> {
+  const res = await fetch(`${BASE}/incidents/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  return handleResponse<IncidentDetail>(res);
 }
